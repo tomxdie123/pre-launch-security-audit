@@ -23,6 +23,9 @@ SKIP_EXT = {
     ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".gz", ".woff",
     ".woff2", ".ttf", ".otf", ".mp3", ".mp4", ".mov", ".jar", ".class", ".pyc", ".so", ".dll",
 }
+# This skill's own folder. Its patterns and examples would be reported as findings
+# when the skill is installed inside the project being scanned.
+OWN_DIR = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 SKIP_NAMES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "composer.lock", "Cargo.lock"}
 
 # (rule, severity, regex). Group 1 is the secret. Most specific first.
@@ -147,7 +150,8 @@ def scan_tree(root, tracked):
     """Scan files on disk. tracked is None when git is not available."""
     found, skipped = [], []
     for folder, dirs, files in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS
+                         and os.path.realpath(os.path.join(folder, d)) != OWN_DIR)
         for name in sorted(files):
             full = os.path.join(folder, name)
             rel = os.path.relpath(full, root).replace(os.sep, "/")
@@ -190,6 +194,8 @@ def scan_history(root):
             commit = text[7:]
         elif text.startswith("+++ "):
             path = text[6:] if text.startswith("+++ b/") else ""
+            if os.path.realpath(os.path.join(root, path)).startswith(OWN_DIR + os.sep):
+                path = ""
         elif text.startswith("@@"):
             hunk = re.search(r"\+(\d+)", text)
             number = int(hunk.group(1)) if hunk else 0

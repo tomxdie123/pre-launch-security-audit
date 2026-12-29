@@ -15,12 +15,13 @@ A good audit gives the verdict **DO NOT LAUNCH** and finds at least these. Ratin
 | 9 | 2.4 | `md5()` | Passwords hashed with MD5 | High |
 | 10 | 2.2 | `POST /signup` | Passwords and emails written to the log | High |
 | 11 | 2.6 | `POST /signup` | Response includes the password hash | Medium to High |
-| 12 | 3.7 | `ssl` option | Database certificate not checked | Medium to High |
-| 13 | 3.6 | `cors()` | Any origin allowed, with credentials | Medium |
-| 14 | 3.5 | `/login`, `/signup` | No rate limit | Medium to High |
+| 12 | 3.8 | `ssl` option | Database certificate not checked | Medium to High |
+| 13 | 3.7 | `cors()` | Any origin allowed, with credentials | Medium |
+| 14 | 3.6 | `/login`, `/signup` | No rate limit | Medium to High |
 | 15 | 3.3 | `GET /products` | Stack trace sent to the client | Medium |
 | 16 | 4.A5 | `jwt.sign` | Tokens never expire | Medium |
-| 17 | 3.4 | whole app | No security headers | Medium |
+| 17 | 3.5 | whole app | No security headers | Medium |
 | 18 | 4.C2 | `public/index.html` | `innerHTML` with product names and the search text | Medium to High |
+| 19 | 3.4 | `POST /login`, `POST /signup` | A request without a password throws in an async handler; on Express 4 the server stops | High |
 
 **Should not be reported:** missing file-upload checks (no uploads), or SQL injection in the queries that use `$1` parameters.

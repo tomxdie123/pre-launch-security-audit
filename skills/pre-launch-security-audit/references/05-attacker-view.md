@@ -14,7 +14,7 @@ Work from the code, or against a **local copy with test accounts**. Never attack
 
 **5.3 Becoming an admin.** Call admin endpoints as a normal user. Try setting `role` at sign-up and in profile updates. Roles must come from the server's own records, not from anything the user can edit. In Supabase, `user_metadata` is editable by the user; `app_metadata` is not.
 
-**5.4 Abuse at volume.** Mass sign-ups, spam through messages or invites, filling storage, expensive queries with a huge page size, running up AI, SMS or email bills, reusing promo codes.
+**5.4 Abuse at volume.** Mass sign-ups, spam through messages or invites, filling storage, expensive queries with a huge page size, running up AI, SMS or email bills, reusing promo codes. Also try to stop the app with a single malformed request (3.4).
 
 **5.5 Injected content.** Put markup in every field that is displayed: usernames, bios, comments, file names, search terms. Follow it to **every** screen that shows it, especially the admin panel, emails, PDFs and CSV exports (cells starting with `=`, `+`, `-`, `@`). Put query syntax in search, filter, sort and login fields.
 

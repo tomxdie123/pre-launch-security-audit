@@ -1,5 +1,6 @@
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -132,6 +133,19 @@ class Projects(unittest.TestCase):
         code, out = self.scan("--history")
         self.assertEqual(code, 1)
         self.assertIn("config.js:2 (in history", out)
+
+    def test_skips_its_own_folder_only(self):
+        self.git("init")
+        self.write(".gitignore", ".env\n")
+        copy = self.root / ".claude/skills/pre-launch-security-audit"
+        shutil.copytree(Path(scanner.__file__).parent.parent, copy)
+        self.git("add", ".")
+        self.git("commit", "-m", "one")
+        script = str(copy / "scripts/scan_secrets.py")
+        run = [sys.executable, "-B", script, str(self.root), "--history"]
+        self.assertEqual(subprocess.run(run, stdout=subprocess.DEVNULL).returncode, 0)
+        self.write(".claude/other.js", 'k = "%s"' % STRIPE)
+        self.assertEqual(subprocess.run(run, stdout=subprocess.DEVNULL).returncode, 1)
 
     def test_works_without_git(self):
         self.write("a.txt", "hello")

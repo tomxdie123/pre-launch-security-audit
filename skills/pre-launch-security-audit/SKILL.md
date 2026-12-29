@@ -4,7 +4,7 @@ description: Runs a five-stage security audit on an app before it goes live and 
 license: MIT
 metadata:
   author: Farhan Seth
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Pre-Launch Security Audit

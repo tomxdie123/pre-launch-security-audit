@@ -12,7 +12,9 @@ Prefer the framework's or host's own setting. Some of this may be handled by the
 
 **3.3 Errors.** The client gets a generic message and a correlation ID. Stack traces, SQL, file paths and versions go to server logs only. Check the framework's default error page in production mode as well as the handlers.
 
-**3.4 Security headers** on every response:
+**3.4 One bad request cannot stop the app.** Send each endpoint a missing field, a wrong type and an empty body, and check the server is still running afterwards. In Express 4, an error thrown inside an `async` handler is not caught: on current Node.js it ends the process, so anyone can take the site down with one request. Express 5 catches it. Fix: validate input first (4.C3), and send async errors to an error handler. A restart by the host does not fix this, since the request can be repeated.
+
+**3.5 Security headers** on every response:
 
 | Header | Starting value |
 |---|---|
@@ -24,13 +26,13 @@ Prefer the framework's or host's own setting. Some of this may be handled by the
 
 On Express, use `helmet`. Two cautions. A strict CSP can break payments, analytics or embedded media, so list what the app loads and begin with `Content-Security-Policy-Report-Only`. Add `includeSubDomains` or `preload` to HSTS only if every subdomain is on HTTPS; it is slow to undo. If the app is meant to be embedded, allow those origins instead of `DENY`.
 
-**3.5 Rate limiting** on login, sign-up, password reset, OTP and any endpoint that costs money per call. Starting points: 5 login attempts a minute per IP, 3 password resets an hour. Limit by account as well as IP, since attackers change IPs. On serverless hosting an in-memory counter resets and is not shared, so it does not count; use the platform's limiter or a shared store such as Redis.
+**3.6 Rate limiting** on login, sign-up, password reset, OTP and any endpoint that costs money per call. Starting points: 5 login attempts a minute per IP, 3 password resets an hour. Limit by account as well as IP, since attackers change IPs. On serverless hosting an in-memory counter resets and is not shared, so it does not count; use the platform's limiter or a shared store such as Redis.
 
-**3.6 CORS.** No `*` unless the API is truly public. Reflecting whatever `Origin` arrives while allowing credentials is worse than `*`. Allow a fixed list of front-end origins. CORS does not replace a login check.
+**3.7 CORS.** No `*` unless the API is truly public. Reflecting whatever `Origin` arrives while allowing credentials is worse than `*`. Allow a fixed list of front-end origins. CORS does not replace a login check.
 
-**3.7 Database.** TLS on in production, with certificate checking (`rejectUnauthorized: false` is a FAIL). No default credentials. No open port to the internet without need. The app's database user is not a superuser. Backups exist: usually NOT VERIFIED, so ask.
+**3.8 Database.** TLS on in production, with certificate checking (`rejectUnauthorized: false` is a FAIL). No default credentials. No open port to the internet without need. The app's database user is not a superuser. Backups exist: usually NOT VERIFIED, so ask.
 
-**3.8 Dependencies.** Run the ecosystem's audit (`npm audit --omit=dev`, `pip-audit`, `composer audit`). Report high and critical issues that reach production. Look up package names you do not recognise, since AI tools sometimes invent them and attackers register the invented names. A lockfile is committed.
+**3.9 Dependencies.** Run the ecosystem's audit (`npm audit --omit=dev`, `pip-audit`, `composer audit`). Report high and critical issues that reach production. Look up package names you do not recognise, since AI tools sometimes invent them and attackers register the invented names. A lockfile is committed.
 
 ## Output
 
