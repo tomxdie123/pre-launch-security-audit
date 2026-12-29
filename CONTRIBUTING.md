@@ -15,7 +15,7 @@ Look for issues labelled `good first issue`. For anything large, open an issue f
 
 1. Fork the repository and create a branch: `git checkout -b add-webhook-check`.
 2. Make the change.
-3. Run the tests. They need Python 3.8+ and git, and nothing else:
+3. Run the tests. They need Python 3.9+ and git, and nothing else:
 
    ```bash
    python -m unittest discover -s tests -v

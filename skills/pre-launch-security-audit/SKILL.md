@@ -119,5 +119,5 @@ Never write that an app "is secure". Say what was checked and what was not. If i
 
 ## Bundled files
 
-- `scripts/scan_secrets.py`: secret scanner for check 1. Needs only Python 3.8+, runs offline and masks every value.
+- `scripts/scan_secrets.py`: secret scanner for check 1. Needs only Python 3.9+, runs offline and masks every value.
 - `assets/report-template.md`: the report format.

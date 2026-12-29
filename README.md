@@ -24,7 +24,7 @@ You get a launch verdict, findings by severity with file and line, the exact fix
 
 ### Claude app
 
-1. Download `pre-launch-security-audit.skill` from the [latest release](https://github.com/tomxdie123/pre-launch-security-audit/releases/latest).
+1. Download `pre-launch-security-audit.skill` from the [latest release](https://github.com/tomxdie123/pre-launch-security-audit/releases/latest), or build it from a copy of this repository with `python tools/build_skill.py`.
 2. Upload it where you manage your skills in Claude. Your organisation may need to allow this.
 
 ### Claude Code
@@ -55,7 +55,7 @@ By default it reports first and changes nothing until you agree. It asks separat
 
 ### The secret scanner on its own
 
-Needs Python 3.8 or later. It runs offline and masks every value it finds.
+Needs Python 3.9 or later. It runs offline and masks every value it finds.
 
 ```bash
 python skills/pre-launch-security-audit/scripts/scan_secrets.py /path/to/project --history
