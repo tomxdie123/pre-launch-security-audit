@@ -1,0 +1,35 @@
+name: False alarm or missed problem
+description: The skill or scanner reported something wrongly, or overlooked it
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Remove all real secrets, personal data and private code before posting.**"
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What happened?
+      options: [False alarm, Missed problem, Error or crash, Bad or unsafe fix, Something else]
+    validations: { required: true }
+  - type: dropdown
+    id: check
+    attributes:
+      label: Which part?
+      options: [1 Secret leaks, 2 Personal data flow, 3 Production readiness, 4 Critical logic, 5 Attacker's view, Secret scanner, Report or workflow]
+    validations: { required: true }
+  - type: textarea
+    id: example
+    attributes:
+      label: Small example
+      description: The shortest code that shows it, with fake values.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should it have said?
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes:
+      label: Where did you run it?
+      placeholder: Claude app or Claude Code, skill version, framework

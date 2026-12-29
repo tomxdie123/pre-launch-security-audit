@@ -1,0 +1,12 @@
+<!doctype html>
+<title>Vulnerable Shop</title>
+<input id="q" placeholder="Search products">
+<div id="results"></div>
+<script>
+  const box = document.getElementById("q");
+  box.addEventListener("change", async () => {
+    const products = await (await fetch("/products?q=" + encodeURIComponent(box.value))).json();
+    document.getElementById("results").innerHTML =
+      "Results for " + box.value + "<br>" + products.map((p) => p.name).join("<br>");
+  });
+</script>

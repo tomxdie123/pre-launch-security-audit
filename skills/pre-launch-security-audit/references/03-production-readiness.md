@@ -1,0 +1,37 @@
+# Check 3: Production readiness
+
+Goal: nothing left over from development, and sensible defaults switched on.
+
+Prefer the framework's or host's own setting. Some of this may be handled by the platform (Vercel, Netlify, Cloudflare); look at its config files before reporting a gap, and mark NOT VERIFIED if it lives in a dashboard.
+
+## Items
+
+**3.1 Environment variables.** The app checks its critical variables at startup (database URL, auth secret, API keys) and stops with a clear message naming the missing one, never its value. A fallback such as `process.env.JWT_SECRET || "secret"` is a **Critical** FAIL: anyone can forge a login if the variable is missing.
+
+**3.2 Development leftovers.** Remove debug logging, commented-out code, test credentials and endpoints such as `/test`, `/debug`, `/seed`, `/admin-backdoor`. Read each TODO or FIXME about security: it often marks a missing check. Debug mode is off unless switched on. Production source maps are not public, unless on purpose.
+
+**3.3 Errors.** The client gets a generic message and a correlation ID. Stack traces, SQL, file paths and versions go to server logs only. Check the framework's default error page in production mode as well as the handlers.
+
+**3.4 Security headers** on every response:
+
+| Header | Starting value |
+|---|---|
+| `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `DENY`, plus CSP `frame-ancestors 'none'` |
+| `Strict-Transport-Security` | `max-age=31536000` |
+| `Content-Security-Policy` | scripts from your own origin and the services actually used |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+
+On Express, use `helmet`. Two cautions. A strict CSP can break payments, analytics or embedded media, so list what the app loads and begin with `Content-Security-Policy-Report-Only`. Add `includeSubDomains` or `preload` to HSTS only if every subdomain is on HTTPS; it is slow to undo. If the app is meant to be embedded, allow those origins instead of `DENY`.
+
+**3.5 Rate limiting** on login, sign-up, password reset, OTP and any endpoint that costs money per call. Starting points: 5 login attempts a minute per IP, 3 password resets an hour. Limit by account as well as IP, since attackers change IPs. On serverless hosting an in-memory counter resets and is not shared, so it does not count; use the platform's limiter or a shared store such as Redis.
+
+**3.6 CORS.** No `*` unless the API is truly public. Reflecting whatever `Origin` arrives while allowing credentials is worse than `*`. Allow a fixed list of front-end origins. CORS does not replace a login check.
+
+**3.7 Database.** TLS on in production, with certificate checking (`rejectUnauthorized: false` is a FAIL). No default credentials. No open port to the internet without need. The app's database user is not a superuser. Backups exist: usually NOT VERIFIED, so ask.
+
+**3.8 Dependencies.** Run the ecosystem's audit (`npm audit --omit=dev`, `pip-audit`, `composer audit`). Report high and critical issues that reach production. Look up package names you do not recognise, since AI tools sometimes invent them and attackers register the invented names. A lockfile is committed.
+
+## Output
+
+Every item with PASS, FAIL, N/A or NOT VERIFIED, and what was fixed.

@@ -1,0 +1,12 @@
+{
+  "name": "farhan-seth-skills",
+  "owner": { "name": "Farhan Seth" },
+  "description": "Claude skills by Farhan Seth.",
+  "plugins": [
+    {
+      "name": "pre-launch-security-audit",
+      "source": "./",
+      "description": "Audits an app for security mistakes before launch and helps fix them."
+    }
+  ]
+}

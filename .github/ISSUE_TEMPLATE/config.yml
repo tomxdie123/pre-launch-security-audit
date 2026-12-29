@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/tomxdie123/pre-launch-security-audit/security/advisories/new
+    about: For security problems in this project. Please do not open a public issue.

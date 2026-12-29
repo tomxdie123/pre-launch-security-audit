@@ -1,0 +1,10 @@
+{
+  "name": "pre-launch-security-audit",
+  "version": "1.0.0",
+  "description": "Audits an app for security mistakes before launch and helps fix them.",
+  "author": { "name": "Farhan Seth", "url": "https://github.com/tomxdie123" },
+  "homepage": "https://github.com/tomxdie123/pre-launch-security-audit",
+  "repository": "https://github.com/tomxdie123/pre-launch-security-audit",
+  "license": "MIT",
+  "keywords": ["security", "audit", "vibe-coding", "secrets", "pre-launch"]
+}
