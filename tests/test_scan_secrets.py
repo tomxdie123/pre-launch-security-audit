@@ -164,6 +164,9 @@ class Example(unittest.TestCase):
         self.assertEqual({f["rule"] for f in found if f["file"] == "server.js"},
                          {"Password in connection string", "Fallback for a missing secret"})
 
+    def test_safe_shop_raises_no_alarm(self):
+        self.assertEqual(scanner.scan_tree(str(ROOT / "examples/safe-shop"), None), ([], []))
+
 
 if __name__ == "__main__":
     unittest.main()

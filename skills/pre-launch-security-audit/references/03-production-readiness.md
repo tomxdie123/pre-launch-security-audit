@@ -30,9 +30,17 @@ On Express, use `helmet`. Two cautions. A strict CSP can break payments, analyti
 
 **3.7 CORS.** No `*` unless the API is truly public. Reflecting whatever `Origin` arrives while allowing credentials is worse than `*`. Allow a fixed list of front-end origins. CORS does not replace a login check.
 
-**3.8 Database.** TLS on in production, with certificate checking (`rejectUnauthorized: false` is a FAIL). No default credentials. No open port to the internet without need. The app's database user is not a superuser. Backups exist: usually NOT VERIFIED, so ask.
+**3.8 Database.** TLS on in production, with certificate checking (`rejectUnauthorized: false` is a FAIL). No default credentials. No open port to the internet without need. The app's database user is not a superuser.
 
 **3.9 Dependencies.** Run the ecosystem's audit (`npm audit --omit=dev`, `pip-audit`, `composer audit`). Report high and critical issues that reach production. Look up package names you do not recognise, since AI tools sometimes invent them and attackers register the invented names. A lockfile is committed.
+
+**3.10 Private pages in shared caches.** If a CDN or server cache stores a page meant for one user, the next visitor may be shown it. Private responses send `Cache-Control: private, no-store`. Look at CDN rules, framework caching and any cache whose key leaves out the user. A cached response that sets a session cookie is Critical.
+
+**3.11 Someone would notice.** Failed logins, permission refusals, admin actions and payment errors are logged, without personal data. Errors and unusual spending raise an alert that a person receives.
+
+**3.12 Recovery.** Backups run, and one has been restored as a test. Two-step login is on for hosting, database, domain, email, payment and code accounts, and for admins of the app itself. The owner knows what to do if hacked: offer `assets/incident-plan-template.md`.
+
+Most of 3.11 and 3.12 cannot be seen in code. Put them under "Do this yourself" in the report as questions. They do not count as findings and do not change the verdict.
 
 ## Output
 

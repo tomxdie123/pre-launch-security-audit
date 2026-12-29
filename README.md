@@ -18,6 +18,8 @@ A Claude skill that audits your app for security mistakes before you launch it, 
 | 4 | Critical logic | Missing ownership checks, prices set by the browser, unverified webhooks, injection |
 | 5 | Attacker's view | Reading other users' data, becoming an admin, abusing discounts and trials |
 
+Extra checks load by themselves when your app uses **Supabase**, **Firebase** or **Next.js**.
+
 You get a launch verdict, findings by severity with file and line, the exact fixes, and a list of what could not be verified.
 
 ## Install
@@ -51,7 +53,9 @@ Open your project, or attach it, and ask in your own words:
 - "Find and fix the security problems before I deploy."
 - "I just added payments. Re-check the app."
 
-By default it reports first and changes nothing until you agree. It asks separately before anything risky, such as rotating keys or changing a live database.
+- "I fixed these. Check that they are really closed."
+
+By default it reports first and changes nothing until you agree. After each fix it repeats the test that showed the problem, tries a way around it, and checks that normal use still works. It asks separately before anything risky, such as rotating keys or changing a live database.
 
 ### The secret scanner on its own
 
@@ -70,10 +74,11 @@ This is an AI-assisted code review. It catches common mistakes, not every one, a
 ```text
 skills/pre-launch-security-audit/   The skill
   SKILL.md                          Workflow, severity and safety rules
-  references/                       The five checks, one file each
+  references/                       The five checks and the stack guides
   scripts/scan_secrets.py           Offline secret scanner
-  assets/report-template.md         Report format
+  assets/                           Report format and incident plan
 examples/vulnerable-shop/           Deliberately broken app for trying the skill
+examples/safe-shop/                 The same app repaired, for testing false alarms
 tests/                              Tests for the scanner and the skill's structure
 tools/build_skill.py                Builds the .skill file
 ```

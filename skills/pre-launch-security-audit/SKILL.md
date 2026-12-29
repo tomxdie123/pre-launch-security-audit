@@ -1,10 +1,10 @@
 ---
 name: pre-launch-security-audit
-description: Runs a five-stage security audit on an app before it goes live and fixes what fails - leaked secrets, personal data flow, production readiness, auth and payment logic, and an attacker's-eye review. Use this skill whenever the user is about to launch, deploy or ship an app, asks "is my app secure?" or "is this safe to put live?", wants a security check, security review or hardening pass, mentions exposed API keys, Supabase RLS, .env files, IDOR, rate limiting, CORS, webhooks or password handling, or built something with Lovable, Bolt, Replit, Cursor, v0 or Claude Code and wants it checked. Also use it to re-check an app after a major feature. Works on any web app, API or mobile backend whose source code is available.
+description: Runs a five-stage security audit on an app before it goes live and fixes what fails - leaked secrets, personal data flow, production readiness, auth and payment logic, and an attacker's-eye review. Use this skill whenever the user is about to launch, deploy or ship an app, asks "is my app secure?" or "is this safe to put live?", wants a security check, security review or hardening pass, mentions exposed API keys, Supabase RLS, Firebase rules, Next.js server actions, .env files, IDOR, rate limiting, CORS, webhooks or password handling, or built something with Lovable, Bolt, Replit, Cursor, v0 or Claude Code and wants it checked. Also use it to confirm that security fixes worked, or to re-check an app after a major feature. Works on any web app, API or mobile backend whose source code is available.
 license: MIT
 metadata:
   author: Farhan Seth
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Pre-Launch Security Audit
@@ -25,10 +25,23 @@ The user may not be a security engineer. They are relying on the report to decid
 
 Run them in order. Later checks build on earlier ones: the data map from check 2 shows which endpoints matter in check 4, and check 5 tries to break what check 4 thought was sound. Read each reference when you reach its check, not all at once.
 
+### Stack guides
+
+Read a guide as well when the app uses that platform, right after learning the app and before check 1. Skip the others.
+
+| The app uses | Signs | Read |
+|---|---|---|
+| Supabase | `@supabase/*` packages, a `supabase/` folder | `references/stack-supabase.md` |
+| Firebase | `firebase` packages, `firebase.json`, `*.rules` | `references/stack-firebase.md` |
+| Next.js | `next` in `package.json`, `next.config.*` | `references/stack-nextjs.md` |
+
+A guide adds items to the five checks. When one covers the same ground as a general item, follow the guide and report the problem once. Platforms change: if web access is available, confirm anything version-specific in the official documentation before reporting it.
+
 ## Choose the scope
 
 - **Full audit** (default): all five checks.
 - **Named checks**: run only what was asked for. "Did I leak any keys?" is check 1.
+- **Recheck fixes**: the user fixed something and wants it confirmed. Repeat the proof from the earlier report, as in step 5.
 - **Re-check after a feature**: check 1 on the changed files, then check 5 on the new endpoints and anything they touch. New code means new attack surface.
 
 ## Choose the mode
@@ -87,16 +100,27 @@ Before reporting a FAIL, trace it: can outside input really reach this line, and
 
 When torn between two, name the condition that decides it.
 
-### 5. Fix
+### 5. Fix and recheck
 
-Work in severity order. For each fix:
+Work in severity order. A fix is not finished until the test that showed the flaw stops working. For each one:
 
-1. Make the smallest change that closes the hole, in the project's own style.
-2. Look for the same mistake elsewhere. AI-generated code repeats its patterns.
-3. Run the project's tests, build or type-check. If there are none, say the fix is untested.
-4. Re-read the changed path as in step 3.
+1. **Write down the proof first**: the request, test or exact path through the code that shows the flaw, and what it returned.
+2. **Fix it** with the smallest change that closes the hole, in the project's own style. Do not add a dependency when the framework already does the job.
+3. **Repeat the same proof.** It should be refused for the right reason: a 401, 403, 404 or 400. A 500 or a server that did not start proves nothing.
+4. **Try one way around it**: another method, the same action through another endpoint, a list instead of a single item, an odd type.
+5. **Check normal use still works**, as the rightful user.
+6. **Look for the same mistake elsewhere.** AI-generated code repeats its patterns.
+7. **Run the project's own tests**, build or type-check. If it has a test suite, add the proof as a test so the flaw cannot quietly return.
 
-Do not add a dependency when the framework already does the job.
+Run proofs only on a local copy with test accounts. When the app cannot be run, read the changed path again as in step 3 of the workflow, and say that is all that was done.
+
+Give each finding one status:
+
+- **Fixed, confirmed**: the proof worked before and is refused now, and normal use still works
+- **Fixed, not run**: the code looks right but was not tested
+- **Open**: not fixed, or the recheck failed
+
+If the recheck fails twice, stop and explain instead of piling on changes. After the last fix, repeat all the proofs once more, since a later fix can undo an earlier one.
 
 ### 6. Report
 
@@ -121,3 +145,4 @@ Never write that an app "is secure". Say what was checked and what was not. If i
 
 - `scripts/scan_secrets.py`: secret scanner for check 1. Needs only Python 3.9+, runs offline and masks every value.
 - `assets/report-template.md`: the report format.
+- `assets/incident-plan-template.md`: a one-page plan for the owner. Offer it after the audit if they have none (item 3.12).

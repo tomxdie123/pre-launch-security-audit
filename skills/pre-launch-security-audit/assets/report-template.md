@@ -29,7 +29,9 @@
 - **What is wrong:** [one or two sentences]
 - **What could happen:** [what someone would do, and what they would get]
 - **Fix:** [exact change, or short code]
-- **Status:** [Fixed and tested / Fixed, untested / Open]
+- **Proof:** [what was sent or read, and what came back before the fix]
+- **Recheck:** [the same proof after the fix, and whether normal use still works]
+- **Status:** [Fixed, confirmed / Fixed, not run / Open]
 
 ## Secrets
 

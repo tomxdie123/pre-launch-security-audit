@@ -18,6 +18,8 @@ Use the app summary from the workflow to pick sections: **A** if anyone can log 
 
 **A6 OAuth.** `state` is checked, redirect addresses come from an exact list, and accounts are linked by email only if the provider says it is verified.
 
+**A7 Jobs and internal endpoints.** Scheduled jobs, queues, webhooks and "internal" routes are ordinary public addresses unless something stops outsiders. Each checks a secret or signature, compared in constant time, and refuses when that secret is not set: comparing with an unset variable can turn into a match on the text `undefined`. A hard-to-guess address is not a check.
+
 ## B. Payments
 
 **B1 The server sets the price.** The client sends product IDs and quantities. Price, tax, discount and total are worked out on the server from the database or the payment provider.
@@ -45,6 +47,10 @@ Use the app summary from the workflow to pick sections: **A** if anyone can log 
 **C5 Server-side fetches (SSRF).** If the server fetches an address a user supplies (webhooks, link previews, imports), allow only expected hosts and block private and metadata addresses, after DNS resolution and on every redirect.
 
 **C6 CSRF.** With cookie sessions, requests that change data are protected by `SameSite` plus a token or an origin check. No GET request changes data.
+
+**C7 File paths.** A file name or path from a user never reaches the file system as it is. `../` or an absolute path can read or overwrite other files. Fix: look the file up by ID, or resolve the full path and confirm it is still inside the intended folder. Extracting an uploaded zip needs the same check for each entry.
+
+**C8 Redirects.** An address in `next`, `returnTo` or `redirect_uri` is limited to paths inside the app or an exact list. Test `//evil.example`, `/\evil.example` and `https://yourapp.example.evil.example`; checking only that it starts with `/` misses the first two. Medium by itself, High if a login token or code travels with it.
 
 ## D. AI features
 

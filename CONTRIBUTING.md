@@ -35,7 +35,9 @@ Each check lives in `skills/pre-launch-security-audit/references/`. A good one:
 
 Keep `SKILL.md` for the workflow and put detail in the reference files; Claude reads those only when needed.
 
-If you change behaviour, try the skill on `examples/vulnerable-shop` and compare the result with its `EXPECTED_FINDINGS.md`.
+Platform-specific advice goes in a stack guide, `references/stack-<name>.md`, listed in the table in `SKILL.md`. Check each statement against the official documentation, link it, and note the date. Guides for more platforms are very welcome.
+
+If you change behaviour, try the skill on both sample apps and compare the results with each `EXPECTED_FINDINGS.md`: the broken one should fail, and the safe one should not raise false alarms.
 
 ## Ground rules
 

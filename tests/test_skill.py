@@ -46,6 +46,12 @@ class Skill(unittest.TestCase):
                 if "://" not in link:
                     self.assertTrue((page.parent / link).exists(), "%s -> %s" % (page.name, link))
 
+    def test_checks_have_no_duplicate_ids(self):
+        for page in (SKILL / "references").glob("*.md"):
+            ids = re.findall(r"^\*\*([A-Z]?\d+(?:\.\d+)?) ", read(page), re.M)
+            self.assertTrue(ids, page.name)
+            self.assertEqual(len(ids), len(set(ids)), page.name)
+
     def test_package(self):
         with zipfile.ZipFile(build_skill.build()) as archive:
             names = archive.namelist()
