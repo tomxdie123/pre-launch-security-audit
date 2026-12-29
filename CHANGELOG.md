@@ -4,6 +4,19 @@ Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions foll
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-29
+
+Improvements from two blind trials, one on each sample app.
+
+### Added
+
+- Rate limits behind a proxy (3.6), crashes from dropped database connections (3.4), and `sslmode` in the database URL (3.8)
+- How to rate outages, open sign-up and flaws with no effect yet, and what to do with incomplete code
+
+### Fixed
+
+- `safe-shop`: all visitors shared one rate limit behind a proxy, a dropped database connection stopped the server, and mismatched payments went unrecorded
+
 ## [1.1.0] - 2026-12-29
 
 ### Added
@@ -39,7 +52,8 @@ Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions foll
 - Deliberately vulnerable sample app with expected findings
 - Claude Code plugin files and an automated release build
 
-[Unreleased]: https://github.com/tomxdie123/pre-launch-security-audit/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/tomxdie123/pre-launch-security-audit/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/tomxdie123/pre-launch-security-audit/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/tomxdie123/pre-launch-security-audit/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/tomxdie123/pre-launch-security-audit/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/tomxdie123/pre-launch-security-audit/releases/tag/v1.0.0

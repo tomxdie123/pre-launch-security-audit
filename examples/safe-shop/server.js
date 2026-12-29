@@ -15,7 +15,11 @@ for (const name of ["DATABASE_URL", "JWT_SECRET", "WEBHOOK_SECRET", "APP_ORIGIN"
 if (settings.JWT_SECRET.length < 32) throw new Error("JWT_SECRET must be at least 32 characters");
 
 const app = express();
+// How many proxies (load balancer, CDN) sit in front. Wrong, and all visitors share one rate limit.
+app.set("trust proxy", Number(process.env.PROXY_COUNT || 0));
 const db = new Pool({ connectionString: settings.DATABASE_URL, ssl: { rejectUnauthorized: true } });
+// Without a listener, one dropped idle connection would stop the server.
+db.on("error", (err) => console.error("Database connection lost:", err.code));
 const scrypt = promisify(crypto.scrypt);
 
 app.use(helmet());
@@ -81,8 +85,13 @@ app.post("/webhooks/payment", express.raw({ type: "*/*", limit: "100kb" }), rout
     return res.sendStatus(401);
   const event = JSON.parse(body);
   // Setting paid twice changes nothing, so a repeated event is harmless.
-  if (event.type === "payment.succeeded")
-    await db.query("update orders set paid = true where id = $1 and total_cents = $2", [event.orderId, event.amountCents]);
+  if (event.type === "payment.succeeded") {
+    const { rows } = await db.query(
+      "update orders set paid = true where id = $1 and total_cents = $2 returning id",
+      [event.orderId, event.amountCents]
+    );
+    if (!rows[0]) console.error("Payment does not match an order, check by hand:", Number(event.orderId));
+  }
   res.sendStatus(200);
 }));
 

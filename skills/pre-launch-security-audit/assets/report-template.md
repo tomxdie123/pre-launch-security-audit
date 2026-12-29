@@ -30,7 +30,7 @@
 - **What could happen:** [what someone would do, and what they would get]
 - **Fix:** [exact change, or short code]
 - **Proof:** [what was sent or read, and what came back before the fix]
-- **Recheck:** [the same proof after the fix, and whether normal use still works]
+- **Recheck:** [only if something was fixed: the same proof after the fix, and whether normal use still works]
 - **Status:** [Fixed, confirmed / Fixed, not run / Open]
 
 ## Secrets
@@ -42,10 +42,12 @@
 
 ## Personal data map
 
-| Data | Collected at | Stored in | Sent to |
-|---|---|---|---|
+| Data | Collected at | Stored in | Sent to | Problem | Fix |
+|---|---|---|---|---|---|
 
 ## Every check
+
+[Write check 4 items as 4.A1, 4.B1 and so on, so they are not confused with finding numbers such as C1.]
 
 | Item | Result | Note |
 |---|---|---|

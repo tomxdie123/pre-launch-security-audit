@@ -4,7 +4,7 @@ description: Runs a five-stage security audit on an app before it goes live and 
 license: MIT
 metadata:
   author: Farhan Seth
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Pre-Launch Security Audit
@@ -83,6 +83,8 @@ For every item in a reference file, record one result:
 - **N/A**: the app has no such feature
 - **NOT VERIFIED**: the code cannot answer it (dashboard settings, database policies, hosting config). Say what the user must look at, and where.
 
+If part of an item is right and part is wrong, record FAIL and note which part.
+
 Never turn "I didn't find a problem" into PASS when you did not find the relevant code either.
 
 ### 3. Confirm each finding
@@ -97,6 +99,12 @@ Before reporting a FAIL, trace it: can outside input really reach this line, and
 | High | The same harm, but it needs an account, a specific condition, or one more flaw |
 | Medium | Weakens protection or leaks useful information; no direct harm alone |
 | Low | Good practice that limits damage |
+
+Three cases that come up often:
+
+- **Sign-up is open to anyone:** an account is not a barrier. Reading other people's data or setting your own price is still Critical.
+- **Taking the app offline:** High if an outsider can do it at will, with little effort. Medium if it needs an accident or a particular setup.
+- **A flaw with no effect yet**, such as a role nothing checks: rate what it will allow once the obvious fix elsewhere is made, and say so.
 
 When torn between two, name the condition that decides it.
 
@@ -127,8 +135,10 @@ If the recheck fails twice, stop and explain instead of piling on changes. After
 Use `assets/report-template.md`. Lead with the launch verdict:
 
 - **DO NOT LAUNCH**: any Critical or High is still open
-- **LAUNCH AFTER FIXES**: only Medium findings are open, or an item marked NOT VERIFIED could hide a Critical
+- **LAUNCH AFTER FIXES**: only Medium findings are open, or an item marked NOT VERIFIED could hide a Critical or High
 - **READY, WITH LIMITS**: nothing above Low is open and the important items were verified
+
+If the code is plainly incomplete, such as a shop with no payment step, say at the top what is missing. The verdict then covers only what you were given.
 
 Never write that an app "is secure". Say what was checked and what was not. If it handles real money or sensitive data at scale, recommend a professional security review before launch, whatever the verdict.
 

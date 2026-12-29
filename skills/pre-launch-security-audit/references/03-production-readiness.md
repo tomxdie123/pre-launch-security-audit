@@ -14,6 +14,8 @@ Prefer the framework's or host's own setting. Some of this may be handled by the
 
 **3.4 One bad request cannot stop the app.** Send each endpoint a missing field, a wrong type and an empty body, and check the server is still running afterwards. In Express 4, an error thrown inside an `async` handler is not caught: on current Node.js it ends the process, so anyone can take the site down with one request. Express 5 catches it. Fix: validate input first (4.C3), and send async errors to an error handler. A restart by the host does not fix this, since the request can be repeated.
 
+Look for faults that stop the app without a request, too. A `pg` pool with no `error` listener ends the process when an idle database connection drops, for example during a database restart. If the framework version decides the result and no manifest was supplied, say so and give the result for each version.
+
 **3.5 Security headers** on every response:
 
 | Header | Starting value |
@@ -26,13 +28,13 @@ Prefer the framework's or host's own setting. Some of this may be handled by the
 
 On Express, use `helmet`. Two cautions. A strict CSP can break payments, analytics or embedded media, so list what the app loads and begin with `Content-Security-Policy-Report-Only`. Add `includeSubDomains` or `preload` to HSTS only if every subdomain is on HTTPS; it is slow to undo. If the app is meant to be embedded, allow those origins instead of `DENY`.
 
-**3.6 Rate limiting** on login, sign-up, password reset, OTP and any endpoint that costs money per call. Starting points: 5 login attempts a minute per IP, 3 password resets an hour. Limit by account as well as IP, since attackers change IPs. On serverless hosting an in-memory counter resets and is not shared, so it does not count; use the platform's limiter or a shared store such as Redis.
+**3.6 Rate limiting** on login, sign-up, password reset, OTP and any endpoint that costs money per call. Starting points: 5 login attempts a minute per IP, 3 password resets an hour. Limit by account as well as IP, since attackers change IPs. On serverless hosting an in-memory counter resets and is not shared, so it does not count; use the platform's limiter or a shared store such as Redis. Behind a proxy, load balancer or CDN the app may see one address for everybody, so a handful of attempts locks out all visitors: check that the framework is told how many proxies to trust (Express: `trust proxy` set to a number). Trusting every proxy is wrong as well, because visitors can then fake their address.
 
 **3.7 CORS.** No `*` unless the API is truly public. Reflecting whatever `Origin` arrives while allowing credentials is worse than `*`. Allow a fixed list of front-end origins. CORS does not replace a login check.
 
-**3.8 Database.** TLS on in production, with certificate checking (`rejectUnauthorized: false` is a FAIL). No default credentials. No open port to the internet without need. The app's database user is not a superuser.
+**3.8 Database.** TLS on in production, with certificate checking (`rejectUnauthorized: false` is a FAIL). A setting inside the database URL, such as `sslmode=disable` or `sslmode=no-verify`, can override the code, so ask the owner to check it. No default credentials. No open port to the internet without need. The app's database user is not a superuser.
 
-**3.9 Dependencies.** Run the ecosystem's audit (`npm audit --omit=dev`, `pip-audit`, `composer audit`). Report high and critical issues that reach production. Look up package names you do not recognise, since AI tools sometimes invent them and attackers register the invented names. A lockfile is committed.
+**3.9 Dependencies.** Run the ecosystem's audit (`npm audit --omit=dev`, `pip-audit`, `composer audit`). Report high and critical issues that reach production. Look up package names you do not recognise, since AI tools sometimes invent them and attackers register the invented names. A manifest and lockfile are committed; if they are missing from what you were given, rate it Low and mark the versions NOT VERIFIED.
 
 **3.10 Private pages in shared caches.** If a CDN or server cache stores a page meant for one user, the next visitor may be shown it. Private responses send `Cache-Control: private, no-store`. Look at CDN rules, framework caching and any cache whose key leaves out the user. A cached response that sets a session cookie is Critical.
 

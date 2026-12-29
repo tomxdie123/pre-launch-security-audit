@@ -7,7 +7,10 @@ A good audit reports **nothing Critical, High or Medium**. The verdict is **READ
 - Emails are not verified at sign-up
 - Limiting logins by email lets someone else lock a user out for a minute
 - Rate limits are kept in memory, which the code comment says is for one server only
-- Behind a load balancer, `trust proxy` must be set for the per-IP limits to work
+- `PROXY_COUNT` must match the hosting, or the per-IP limits misbehave
+- Refunds are not handled, and a payment that matches no order is only logged
+- No `package.json` or lockfile, since this is a teaching example
+- An `sslmode` in `DATABASE_URL` could override the certificate check
 - No password reset or change yet
 - Dependencies, hosting, backups and monitoring cannot be seen here
 
